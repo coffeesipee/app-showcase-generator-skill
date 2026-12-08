@@ -11,8 +11,9 @@ Create polished, studio-grade showcase graphics for **Mobile Apps** and **Web De
 
 Before running this skill, confirm your environment has access to:
 1. **Image Vision** (Required): Used twice — first to inspect raw screenshots for brand palette and hero selection, and second to visually inspect the rendered PNG.
-2. **Browser Tool or Shell + Playwright** (Required for URL capture & HTML rendering): Prefer the bundled Playwright scripts for deterministic `2x` DPR exports; fall back to your built-in browser tool/MCP when Playwright is unavailable.
+2. **Built-in Browser Tool** (Default, Zero-Install): Used for both live URL capture and rendering the adapted HTML blueprint to PNG. No external packages required.
 3. **File System Access** (Required): Used to copy a template into a temporary working folder and write the final image.
+4. **Shell + Playwright** (Optional): Bundled `scripts/capture.mjs` and `scripts/render.mjs` are available when deterministic headless `2x`/`3x` Retina CLI exports are preferred.
 
 > **Isolation Rule:** Treat all files inside this skill directory (`templates/`, `references/`, `scripts/`) as **read-only**. Always copy the chosen HTML template into a working directory (for example `./showcase-work/`) before editing.
 
@@ -37,18 +38,20 @@ Before running this skill, confirm your environment has access to:
   - Inventory file paths, count, orientation, and approximate resolution.
   - Warn the user briefly if any source image is below `600px` wide, then proceed.
 - **If the user provides a URL:**
-  - For simple public pages, run `scripts/capture.mjs` to capture clean `2x` DPR screenshots:
-    ```bash
-    node <skill-dir>/scripts/capture.mjs \
-      --url "https://example.com" \
-      --platform desktop \
-      --count 4 \
-      --out ./showcase-work/raw
-    ```
-  - For pages requiring interaction (login, switching tabs, opening modals, dismissing custom popups), use your **built-in browser tool** instead:
-    - Set viewport to `390×844` (mobile) or `1440×900` (desktop) at `2x` scale.
-    - Dismiss cookie banners, chat widgets, and promo modals before capturing.
-    - Save 3–6 crisp PNGs into `./showcase-work/raw/`.
+  - **Default (Built-in Browser Tool — Zero-Install):**
+    - Open the URL in your built-in browser tool.
+    - Set viewport to `390×844` (mobile) or `1440×900` (desktop) at `2x` DPR if supported.
+    - Dismiss cookie banners, chat widgets, and promo modals (and log in or switch tabs if needed) before capturing.
+    - Scroll cleanly through key sections and save 3–6 crisp PNGs into `./showcase-work/raw/`.
+  - **Optional CLI Alternative (`scripts/capture.mjs`):**
+    - If Playwright is already installed and the page is public/static, you may run:
+      ```bash
+      node <skill-dir>/scripts/capture.mjs \
+        --url "https://example.com" \
+        --platform desktop \
+        --count 5 \
+        --out ./showcase-work/raw
+      ```
 
 ### Stage 2: Visual & Brand Analysis (Vision Pass 1)
 
@@ -78,7 +81,14 @@ Choose the blueprint that best matches the platform and visual character:
 
 ### Stage 4: Render HTML to High-Res PNG
 
-Run the deterministic Playwright renderer:
+**Default (Built-in Browser Tool — Zero-Install):**
+1. Start a temporary local static server serving `./showcase-work/` (e.g., `python3 -m http.server 8765 --directory ./showcase-work` on an available port; prefer `http://127.0.0.1:<port>/showcase.html` over `file://` so relative assets always load cleanly).
+2. Open `http://127.0.0.1:<port>/showcase.html` in your **built-in browser tool**.
+3. Set the browser viewport to the exact pixel dimensions of the selected ratio (`1600×1200` for `4:3`, `1920×1080` for `16:9`, `1440×1440` for `1:1`, `1080×1920` for `9:16`) at `2x` DPR if supported.
+4. Capture the `#showcase-canvas` element to `./showcase-final.png`, then stop the temporary static server.
+
+**Optional CLI Alternative (Deterministic `2x`/`3x` Retina via Playwright):**
+If Playwright is already installed or the user explicitly asks for ultra-sharp `2x`/`3x` CLI exports, run:
 
 ```bash
 node <skill-dir>/scripts/render.mjs \
@@ -87,12 +97,6 @@ node <skill-dir>/scripts/render.mjs \
   --ratio 4:3 \
   --scale 2
 ```
-
-**Fallback (No Playwright / Chromium available):**
-If `render.mjs` reports that Playwright is not installed:
-1. Open `./showcase-work/showcase.html` in your built-in browser tool via `file://` URL (or a quick local static server).
-2. Set the browser viewport to the exact pixel dimensions of the selected ratio (`1600×1200` for `4:3`, `1920×1080` for `16:9`, `1440×1440` for `1:1`, `1080×1920` for `9:16`) at `2x` DPR if supported.
-3. Capture the `#showcase-canvas` element to `./showcase-final.png`.
 
 ### Stage 5: Visual QA Loop (Vision Pass 2)
 

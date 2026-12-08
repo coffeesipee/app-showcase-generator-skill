@@ -1,6 +1,6 @@
 # Visual QA Rubric (Vision Pass 2)
 
-After every render (`render.mjs` or browser fallback), open the output PNG with **Image Vision** and evaluate all 4 criteria below before delivering to the user.
+After every render (via built-in browser tool or optional `render.mjs`), open the output PNG with **Image Vision** and evaluate all 4 criteria below before delivering to the user.
 
 ---
 
@@ -23,7 +23,7 @@ After every render (`render.mjs` or browser fallback), open the output PNG with 
 
 ### 4. Visual Hygiene
 - [ ] **No Capture Artifacts:** Free of OS scrollbars, cookie consent banners, chat bubbles, "Subscribe now" popups, or half-loaded skeleton loaders.
-- [ ] **Sharp Typography:** Rendered at `2x` DPR with crisp edges and no visible compression blur.
+- [ ] **Sharp Typography:** Crisp edges with no visible compression blur or unintended downscaling.
 
 ---
 

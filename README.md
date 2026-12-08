@@ -2,7 +2,7 @@
 
 An AI agent skill for generating high-resolution, Dribbble-style visual showcase images (mockups, promo shots, and portfolio previews) for **Mobile Apps** and **Web Desktop** products—from either a live URL or raw screenshots.
 
-It combines self-contained HTML/CSS blueprints, deterministic `2x`/`3x` DPR Playwright rendering, and a two-pass Image Vision workflow (brand analysis + automated Visual QA).
+It is **Browser-First (zero-install)** by default—using your AI agent's built-in browser tool for URL capture and HTML-to-PNG rendering—with optional Playwright scripts for deterministic `2x`/`3x` DPR CLI exports, plus a two-pass Image Vision workflow (brand analysis + automated Visual QA).
 
 ---
 
@@ -13,7 +13,8 @@ It combines self-contained HTML/CSS blueprints, deterministic `2x`/`3x` DPR Play
   - `mobile-angled-grid` — Diagonal flat-lay smartphone grid with metallic bezels and toggleable Dynamic Island.
   - `web-floating-grid` — Frameless staggered floating web section cards with soft layered shadows.
   - `web-editorial-split` — Two-column editorial layout for brand-led, photography, or portfolio sites.
-- **Deterministic Rendering & Capture Scripts:**
+- **Browser-First (Zero-Install Default):** Works out of the box using your AI agent's built-in browser tool (no Playwright or Chromium installation required).
+- **Optional Deterministic CLI Scripts:**
   - `scripts/capture.mjs` — Captures clean `2x` DPR viewport sections from a live URL while hiding scrollbars, common overlays, and repeating sticky headers.
   - `scripts/render.mjs` — Renders adapted HTML blueprints into crisp `2x`/`3x` PNGs with font/image decode waiting and broken-image detection.
 - **Multi-Ratio Presets:** Built-in `4:3`, `16:9`, `1:1`, and `9:16` canvas presets via `data-ratio`.
@@ -45,16 +46,9 @@ It combines self-contained HTML/CSS blueprints, deterministic `2x`/`3x` DPR Play
 
 ## Setup & Installation
 
-### 1. Install Playwright & Chromium
+### 1. Install the Skill into Your AI Agent (Zero-Install Ready)
 
-Playwright powers the bundled `capture.mjs` and `render.mjs` scripts for deterministic `2x` DPR exports (if unavailable, the skill falls back to the agent's built-in browser tool):
-
-```bash
-npm install
-npx playwright install chromium
-```
-
-### 2. Install the Skill into Your AI Agent
+No dependencies are required if your AI agent has a built-in browser tool (such as Antigravity's browser subagent or a browser MCP).
 
 #### Antigravity (Global — available across all workspaces)
 
@@ -72,6 +66,15 @@ Copy or symlink `skills/app-showcase-generator` into your project's `.agents/ski
 ```bash
 mkdir -p /path/to/your-project/.agents/skills
 cp -r skills/app-showcase-generator /path/to/your-project/.agents/skills/
+```
+
+### 2. Optional: Install Playwright & Chromium (for `2x`/`3x` CLI Exports)
+
+Only needed if you want deterministic headless `2x`/`3x` Retina exports via `scripts/capture.mjs` and `scripts/render.mjs`:
+
+```bash
+npm install
+npx playwright install chromium
 ```
 
 ---
