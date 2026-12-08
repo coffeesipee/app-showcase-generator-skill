@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobile App Showcase — Angled Flat-Lay Grid</title>
+    <style>
+        /* ============================================================
+       DESIGN TOKENS (Edit these to match brand & aspect ratio)
+       ============================================================ */
+        :root {
+            /* Canvas size (overridden automatically by data-ratio) */
+            --canvas-w: 1600px;
+            --canvas-h: 1200px;
+
+            /* Backdrop (Studio Neutral default) */
+            --canvas-bg: #E6E9EE;
+            --canvas-bg-center: #F4F6F9;
+            --canvas-vignette: rgba(15, 23, 42, 0.05);
+
+            /* Grid & Perspective */
+            --tilt-angle: -16deg;
+            --grid-scale: 1;
+            --grid-gap: 44px;
+            --phone-w: 318px;
+            --phone-ratio: 390 / 844;
+
+            /* Device Hardware */
+            --bezel-outer: #17191E;
+            --bezel-rim: rgba(255, 255, 255, 0.16);
+            --bezel-pad: 9px;
+            --phone-radius: 46px;
+            --screen-radius: 37px;
+            --screen-bg: #FFFFFF;
+
+            /* Elevation Shadow */
+            --phone-shadow:
+                -12px 26px 52px -12px rgba(15, 23, 42, 0.18),
+                -4px 10px 22px -6px rgba(15, 23, 42, 0.11),
+                0 0 0 1px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Aspect Ratio Presets */
+        #showcase-canvas[data-ratio="4:3"] {
+            --canvas-w: 1600px;
+            --canvas-h: 1200px;
+            --phone-w: 318px;
+            --grid-gap: 44px;
+            --grid-scale: 1.02;
+        }
+
+        #showcase-canvas[data-ratio="16:9"] {
+            --canvas-w: 1920px;
+            --canvas-h: 1080px;
+            --phone-w: 300px;
+            --grid-gap: 42px;
+            --grid-scale: 1.04;
+        }
+
+        #showcase-canvas[data-ratio="1:1"] {
+            --canvas-w: 1440px;
+            --canvas-h: 1440px;
+            --phone-w: 332px;
+            --grid-gap: 46px;
+            --grid-scale: 1.02;
+        }
+
+        #showcase-canvas[data-ratio="9:16"] {
+            --canvas-w: 1080px;
+            --canvas-h: 1920px;
+            --phone-w: 360px;
+            --grid-gap: 48px;
+            --grid-scale: 1.04;
+            --tilt-angle: -13deg;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #111318;
+            display: grid;
+            place-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+        }
+
+        /* ============================================================
+       SHOWCASE CANVAS
+       ============================================================ */
+        #showcase-canvas {
+            position: relative;
+            width: var(--canvas-w);
+            height: var(--canvas-h);
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 75% 75% at 50% 46%, var(--canvas-bg-center) 0%, var(--canvas-bg) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Subtle studio vignette overlay */
+        #showcase-canvas::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, transparent 58%, var(--canvas-vignette) 100%);
+            z-index: 20;
+        }
+
+        /* ============================================================
+       ROTATED MASONRY COLUMNS
+       ============================================================ */
+        .stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--grid-gap);
+            transform: rotate(var(--tilt-angle)) scale(var(--grid-scale));
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: var(--grid-gap);
+            flex-shrink: 0;
+        }
+
+        /* Interlocking staggered offsets matching flat-lay editorial look */
+        .col-1 {
+            transform: translateY(-90px);
+        }
+
+        .col-2 {
+            transform: translateY(155px);
+        }
+
+        .col-3 {
+            transform: translateY(-135px);
+        }
+
+        .col-4 {
+            transform: translateY(115px);
+        }
+
+        .col-5 {
+            transform: translateY(-70px);
+        }
+
+        /* Hide extra outer columns on narrower aspect ratios */
+        #showcase-canvas[data-ratio="4:3"] .col-5 {
+            display: none;
+        }
+
+        #showcase-canvas[data-ratio="1:1"] .col-5 {
+            display: none;
+        }
+
+        #showcase-canvas[data-ratio="9:16"] .col-4,
+        #showcase-canvas[data-ratio="9:16"] .col-5 {
+            display: none;
+        }
+
+        /* ============================================================
+       MODERN SMARTPHONE MOCKUP FRAME (Pure CSS)
+       ============================================================ */
+        .phone {
+            position: relative;
+            width: var(--phone-w);
+            padding: var(--bezel-pad);
+            border-radius: var(--phone-radius);
+            background: linear-gradient(145deg, #2A2D35 0%, var(--bezel-outer) 35%, #0F1014 100%);
+            box-shadow: var(--phone-shadow);
+        }
+
+        /* Specular metallic bezel rim */
+        .phone::before {
+            content: "";
+            position: absolute;
+            inset: 1.5px;
+            border-radius: calc(var(--phone-radius) - 1.5px);
+            border: 1.5px solid var(--bezel-rim);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .screen {
+            position: relative;
+            width: 100%;
+            aspect-ratio: var(--phone-ratio);
+            border-radius: var(--screen-radius);
+            overflow: hidden;
+            background: var(--screen-bg);
+        }
+
+        .screen img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: var(--pos, center top);
+        }
+
+        /* Dynamic Island pill (disable via data-notch="none" on #showcase-canvas) */
+        .screen::after {
+            content: "";
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28%;
+            height: 22px;
+            border-radius: 999px;
+            background: #0B0C0E;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #showcase-canvas[data-notch="none"] .screen::after {
+            display: none;
+        }
+
+        /* Built-in visual placeholders (removed once real <img> tags are inserted) */
+        .placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 28px 22px;
+            color: #1E293B;
+            background: linear-gradient(165deg, #F8FAFC 0%, #E2E8F0 100%);
+        }
+
+        .placeholder.hero {
+            background: linear-gradient(160deg, #93C5FD 0%, #A78BFA 52%, #FFFFFF 52.2%, #FFFFFF 100%);
+        }
+
+        .placeholder .tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6366F1;
+            margin-bottom: 6px;
+        }
+
+        .placeholder .title {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .placeholder .pill {
+            height: 40px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #6366F1, #8B5CF6);
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <!--
+    ADAPTATION GUIDE:
+    1. Set data-ratio to "4:3", "16:9", "1:1", or "9:16".
+    2. Set data-notch="none" if raw screenshots already have a notch/Dynamic Island.
+    3. Replace each .placeholder div with <img src="./raw/screen-X.png" alt="..." />.
+    4. Put your strongest hero screens in slots marked HERO 1 & HERO 2 (col-2 & col-3).
+  -->
+    <main id="showcase-canvas" data-ratio="4:3" data-notch="dynamic-island">
+        <div class="stage">
+
+            <!-- Column 1 (Left Edge Bleed) -->
+            <div class="col col-1">
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 01</div>
+                            <div class="title">Secondary Screen</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 02</div>
+                            <div class="title">Region / List View</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 2 (Center-Left Focal Column) -->
+            <div class="col col-2">
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 03</div>
+                            <div class="title">Status / Active View</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone slot-hero">
+                    <div class="screen">
+                        <div class="placeholder hero">
+                            <div class="tag">Hero 1 (Focal)</div>
+                            <div class="title">Primary Home / Dashboard</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 3 (Center-Right Focal Column) -->
+            <div class="col col-3">
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 05</div>
+                            <div class="title">Top Bleed Screen</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone slot-hero">
+                    <div class="screen">
+                        <div class="placeholder hero">
+                            <div class="tag">Hero 2 (Focal)</div>
+                            <div class="title">Onboarding / Feature Spotlight</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 07</div>
+                            <div class="title">Bottom Bleed Screen</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 4 (Right Edge Bleed) -->
+            <div class="col col-4">
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 08</div>
+                            <div class="title">Activity / Notifications</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 09</div>
+                            <div class="title">Pricing / Plan Selection</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 5 (Shown automatically in 16:9 widescreen preset) -->
+            <div class="col col-5">
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 10</div>
+                            <div class="title">Extra Widescreen Slot</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="phone">
+                    <div class="screen">
+                        <div class="placeholder">
+                            <div class="tag">Slot 11</div>
+                            <div class="title">Extra Widescreen Slot</div>
+                            <div class="pill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</body>
+
+</html>
